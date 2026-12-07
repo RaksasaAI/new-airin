@@ -100,10 +100,7 @@ export class LaundryPackService {
     );
 
     if (already) {
-      throw new AirinApiError(
-        "This marketplace agent is already installed.",
-        409
-      );
+      return this.profiles.getProfile(orgId, already.id);
     }
 
     const soulFiles = {

@@ -17,15 +17,16 @@ type Props = {
 
 type LayoutNode = VaultGraphNodeResponse & { x: number; y: number };
 
-const GRAPH_BG = "hsl(var(--background))";
+/* Theme tokens are hex/oklch colors — do not wrap in hsl(). */
+const GRAPH_BG = "var(--background)";
 
-const GRAPH_EDGE = "hsl(var(--border) / 0.8)";
+const GRAPH_EDGE = "var(--border)";
 
-const GRAPH_EDGE_HI = "hsl(var(--primary) / 0.55)";
+const GRAPH_EDGE_HI = "var(--primary)";
 
-const GRAPH_LABEL = "hsl(var(--muted-foreground))";
+const GRAPH_LABEL = "var(--muted-foreground)";
 
-const GRAPH_LABEL_HI = "hsl(var(--foreground))";
+const GRAPH_LABEL_HI = "var(--foreground)";
 
 const ZOOM_MIN = 0.35;
 
@@ -320,8 +321,8 @@ export function VaultGraphView({ onSelectNote }: Props) {
                 <line
                   key={e.id}
                   stroke={highlighted ? GRAPH_EDGE_HI : GRAPH_EDGE}
-                  strokeOpacity={dimmed ? 0.12 : highlighted ? 0.9 : 0.4}
-                  strokeWidth={highlighted ? 1.5 : 1}
+                  strokeOpacity={dimmed ? 0.18 : highlighted ? 0.95 : 0.72}
+                  strokeWidth={highlighted ? 1.75 : 1.25}
                   x1={s.x}
                   x2={t.x}
                   y1={s.y}
@@ -355,21 +356,17 @@ export function VaultGraphView({ onSelectNote }: Props) {
                   <circle
                     cx={n.x}
                     cy={n.y}
-                    fill={
-                      active || neighbor
-                        ? color
-                        : "hsl(var(--foreground) / 0.55)"
-                    }
-                    fillOpacity={active ? 1 : neighbor ? 0.92 : 0.75}
+                    fill={active || neighbor ? color : GRAPH_LABEL_HI}
+                    fillOpacity={active ? 1 : neighbor ? 0.92 : 0.55}
                     r={r}
-                    stroke={active ? "hsl(var(--foreground))" : "transparent"}
+                    stroke={active ? GRAPH_LABEL_HI : "transparent"}
                     strokeWidth={1.5}
                   />
                   <text
                     className="pointer-events-none select-none"
                     dominantBaseline="middle"
+                    fill={active || neighbor ? GRAPH_LABEL_HI : GRAPH_LABEL}
                     style={{
-                      fill: active || neighbor ? GRAPH_LABEL_HI : GRAPH_LABEL,
                       fontSize: active ? 11 : 10,
                       fontWeight: active ? 600 : 400,
                     }}

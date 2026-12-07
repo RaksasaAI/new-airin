@@ -66,6 +66,12 @@ export function MarketplacePage() {
       characterId: AgentCharacterId;
     }) => {
       const result = await client.installAgentMarketplaceAgent(catalogId);
+      // Refresh catalog as soon as the profile exists — avatar upload can fail
+      // independently and must not leave Install buttons stale.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["agent-marketplace"] }),
+        queryClient.invalidateQueries({ queryKey: ["profiles"] }),
+      ]);
       const profileId = result.profile.profile.id;
       const attachment = await characterIdToImageAttachment(characterId);
       await uploadAvatar.mutateAsync({
@@ -77,6 +83,10 @@ export function MarketplacePage() {
     },
     onError: (failure) => {
       setError(formatError(failure));
+      setInstallingId(null);
+      setPickedCharacterId(null);
+      void queryClient.invalidateQueries({ queryKey: ["agent-marketplace"] });
+      void queryClient.invalidateQueries({ queryKey: ["profiles"] });
     },
     onSuccess: async () => {
       setError(null);

@@ -9,15 +9,24 @@ function profilesStub(initial: { id: string; name: string }[] = []) {
   const stub = {
     createProfile: async (
       _orgId: string,
-      input: { name: string; systemPrompt?: string }
+      input: { id?: string; name: string; systemPrompt?: string }
     ) => {
       const profile = {
-        id: `profile_${profiles.length + 1}`,
+        id: input.id ?? `profile_${profiles.length + 1}`,
         name: input.name,
         systemPrompt: input.systemPrompt ?? "",
       };
 
       profiles.push(profile);
+
+      return { profile };
+    },
+    getProfile: async (_orgId: string, profileId: string) => {
+      const profile = profiles.find((entry) => entry.id === profileId);
+
+      if (!profile) {
+        throw new Error("missing");
+      }
 
       return { profile };
     },
@@ -41,7 +50,7 @@ function profilesStub(initial: { id: string; name: string }[] = []) {
     },
   };
 
-  // SAFETY: These tests call only createProfile, listProfiles, and updateProfile.
+  // SAFETY: These tests call only create/get/list/update profile methods.
   return stub as ProfileService;
 }
 
@@ -89,14 +98,15 @@ describe("AgentMarketplaceService", () => {
     expect(profile.systemPrompt).toContain("send_to_bot");
   });
 
-  test("install refuses a duplicate legacy or person name", async () => {
+  test("install returns the existing profile when already installed", async () => {
     const service = new AgentMarketplaceService(
       profilesStub([{ id: "p1", name: "Chief of Staff" }])
     );
 
-    await expect(service.install("org_1", "chief-of-staff")).rejects.toEqual(
-      new AirinApiError("This marketplace agent is already installed.", 409)
-    );
+    const { profile } = await service.install("org_1", "chief-of-staff");
+
+    expect(profile.id).toBe("p1");
+    expect(profile.name).toBe("Chief of Staff");
   });
 
   test("install refuses an unknown catalog id", async () => {
